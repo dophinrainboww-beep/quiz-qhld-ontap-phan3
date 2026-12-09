@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Phần 3 — Câu hỏi ôn tập Nguyên lý quan hệ lao động</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: #f2f5fa; color: #1c2733; min-height: 100vh; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 16px; }
+  header { text-align: center; padding: 22px 10px 8px; }
+  header h1 { font-size: 22px; color: #1f3b63; }
+  header p { color: #5a6b80; font-size: 14px; margin-top: 6px; }
+  .card { background: #fff; border-radius: 14px; box-shadow: 0 2px 10px rgba(31,59,99,.08); padding: 20px; margin-top: 14px; }
+  .btn { display: inline-block; border: none; cursor: pointer; background: #1f6fd6; color: #fff; font-size: 16px; font-weight: 600; padding: 12px 22px; border-radius: 10px; }
+  .btn:hover { background: #185cb4; }
+  .btn.ghost { background: #e8eef7; color: #1f3b63; }
+  .btn.ghost:hover { background: #d7e2f2; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .spread { justify-content: space-between; }
+  label.opt-mode { display: flex; gap: 8px; align-items: center; background: #f2f5fa; border: 2px solid #dbe4f0; border-radius: 10px; padding: 12px 14px; cursor: pointer; flex: 1; min-width: 200px; }
+  label.opt-mode input { accent-color: #1f6fd6; width: 18px; height: 18px; }
+  .chk { display: flex; gap: 8px; align-items: center; font-size: 15px; cursor: pointer; }
+  .chk input { accent-color: #1f6fd6; width: 18px; height: 18px; }
+  .progress { height: 10px; background: #e3eaf4; border-radius: 6px; overflow: hidden; margin: 10px 0 4px; }
+  .progress > div { height: 100%; background: #1f6fd6; width: 0%; transition: width .25s; }
+  .meta { font-size: 14px; color: #5a6b80; display: flex; justify-content: space-between; }
+  .qtext { font-size: 18px; font-weight: 700; line-height: 1.45; margin: 12px 0 16px; }
+  .answers { display: grid; gap: 10px; }
+  .ans { text-align: left; width: 100%; background: #f7f9fc; border: 2px solid #dbe4f0; border-radius: 10px; padding: 13px 15px; font-size: 16px; cursor: pointer; line-height: 1.4; color: #1c2733; -webkit-text-fill-color: #1c2733; opacity: 1; }
+  .ans:disabled { opacity: 1; color: #1c2733; -webkit-text-fill-color: #1c2733; }
+  .ans:hover { border-color: #1f6fd6; }
+  .ans.sel { border-color: #1f6fd6; background: #e8f1fd; }
+  .ans.right { border-color: #1d9d55; background: #e5f7ec; }
+  .ans.wrong { border-color: #d63b3b; background: #fdecec; }
+  .ans .tag { font-weight: 700; margin-right: 8px; color: #1f3b63; }
+  .feedback { margin-top: 14px; font-size: 15px; padding: 12px 14px; border-radius: 10px; display: none; }
+  .feedback.ok { display: block; background: #e5f7ec; color: #146c3c; }
+  .feedback.bad { display: block; background: #fdecec; color: #9c2222; }
+  .note { margin-top: 10px; font-size: 13.5px; color: #8a6d1a; background: #fff7dd; border-radius: 8px; padding: 10px 12px; display: none; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 6px; margin-top: 12px; }
+  .grid button { border: 1.5px solid #c9d6e8; background: #fff; border-radius: 8px; padding: 8px 0; font-size: 14px; cursor: pointer; }
+  .grid button.done { background: #1f6fd6; color: #fff; border-color: #1f6fd6; }
+  .grid button.cur { outline: 3px solid #f2b01e; }
+  .grid button.bad { background: #d63b3b; border-color: #d63b3b; color: #fff; }
+  .score { text-align: center; }
+  .score .big { font-size: 44px; font-weight: 800; color: #1f3b63; }
+  .review { margin-top: 14px; }
+  .review .item { border-top: 1px solid #e3eaf4; padding: 12px 0; }
+  .review .item b { color: #1f3b63; }
+  .yours { color: #d63b3b; } .correct { color: #1d9d55; font-weight: 600; }
+  .hidden { display: none !important; }
+  .center { text-align: center; }
+  .mt { margin-top: 16px; }
+  .homebtn { position: fixed; top: 12px; right: 12px; width: 46px; height: 46px; border-radius: 50%; border: none; background: #1f6fd6; color: #fff; cursor: pointer; box-shadow: 0 2px 8px rgba(31,59,99,.25); display: flex; align-items: center; justify-content: center; z-index: 50; }
+  .homebtn:hover { background: #185cb4; }
+  .homebtn svg { width: 24px; height: 24px; fill: #fff; }
+  .hist { margin-top: 16px; border-top: 1px solid #e3eaf4; padding-top: 12px; }
+  .hist h3 { font-size: 15px; color: #1f3b63; margin-bottom: 8px; }
+  .hist .hrow { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; padding: 6px 0; border-bottom: 1px dashed #e3eaf4; }
+  .hist .hrow:last-child { border-bottom: none; }
+  .breakdown { font-size: 17px; font-weight: 700; margin-top: 8px; }
+  .breakdown .ok { color: #1d9d55; } .breakdown .bad { color: #d63b3b; } .breakdown .skip { color: #5a6b80; }
+</style>
+</head>
+<body>
+<button class="homebtn" id="btnHome" onclick="goHome()" title="Về trang đầu" aria-label="Về trang đầu"><svg viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9a1 1 0 0 1-1 1h-4v-6H11v6H7a1 1 0 0 1-1-1v-9H3z"/></svg></button>
+<div class="wrap">
+  <header>
+    <h1>Quiz Phần 3 — Câu hỏi ôn tập Nguyên lý quan hệ lao động</h1>
+    <p>98 câu trắc nghiệm — làm trực tiếp trên trang này, chấm điểm ngay</p>
+  </header>
+
+  <!-- START -->
+  <div class="card" id="screen-start">
+    <h2 style="font-size:18px;margin-bottom:12px;">Chọn chế độ làm bài</h2>
+    <div class="row">
+      <label class="opt-mode"><input type="radio" name="mode" value="practice" checked>
+        <span><b>Luyện tập</b><br><small>Biết đúng/sai ngay sau mỗi câu</small></span></label>
+      <label class="opt-mode"><input type="radio" name="mode" value="exam">
+        <span><b>Thi thử</b><br><small>Làm hết 98 câu, nộp bài mới chấm (tối đa 98 phút)</small></span></label>
+    </div>
+    <div class="row mt">
+      <label class="chk"><input type="checkbox" id="shuffleQ"> Trộn thứ tự câu hỏi</label>
+      <label class="chk"><input type="checkbox" id="shuffleA"> Trộn thứ tự đáp án</label>
+    </div>
+    <div class="center mt">
+      <button class="btn" onclick="startQuiz()">Bắt đầu làm bài</button>
+    </div>
+    <div class="hist hidden" id="histStart"></div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="card hidden" id="screen-quiz">
+    <div class="meta"><span id="counter">Câu 1/98</span><span id="timer"></span><span id="scoreLive"></span></div>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="qtext" id="qtext"></div>
+    <div class="answers" id="answers"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="note" id="qnote"></div>
+    <div class="row spread mt">
+      <button class="btn ghost" id="btnPrev" onclick="go(-1)">← Câu trước</button>
+      <button class="btn ghost" id="btnGrid" onclick="toggleGrid()">Danh sách câu</button>
+      <button class="btn" id="btnNext" onclick="go(1)">Câu tiếp →</button>
+    </div>
+    <div class="grid hidden" id="grid"></div>
+    <div class="center mt">
+      <button class="btn hidden" id="btnSubmit" onclick="submitQuiz()">Nộp bài &amp; xem kết quả</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="card hidden" id="screen-result">
+    <div class="score">
+      <div class="big" id="finalScore">0/98</div>
+      <p class="breakdown" id="finalBreakdown"></p>
+      <p id="finalMsg" style="margin-top:6px;color:#5a6b80;"></p>
+    </div>
+    <div class="row center mt" style="justify-content:center;">
+      <button class="btn" onclick="location.reload()">Làm lại từ đầu</button>
+      <button class="btn ghost hidden" id="btnRetryWrong" onclick="retryWrong()">Làm lại các câu sai</button>
+    </div>
+    <div class="hist hidden" id="histResult"></div>
+    <div class="review" id="review"></div>
+    <p class="breakdown center" id="finalBreakdown2"></p>
+  </div>
+</div>
+
+<script>
+const DATA = [{"n": 1, "q": "Để duy trì quan hệ lao động hài hòa và ổn định, các chủ thế nên sử dụng cách thức", "options": {"A": "Áp đặt", "B": "Đình công", "C": "Đối thoại", "D": "Bể xưởng"}, "answer": "C"}, {"n": 2, "q": "Cơ chế hai bên vận hành ở cấp", "options": {"A": "Quốc gia và quốc tế", "B": "Doanh nghiệp và quốc gia", "C": "Ngành và doanh nghiệp", "D": "Ngành và quốc gia"}, "answer": "C"}, {"n": 3, "q": "Tùy theo vị thế, quyền lực các bên mà mọi bên có lợi thế hơn trong đàm phán, điều này thể hiện", "options": {"A": "Quan hệ lao động bình đẳng", "B": "Quan hệ lao động thống nhất", "C": "Quan hệ lao động mâu thuẫn", "D": "Quan hệ lao động không bình đẳng"}, "answer": "D"}, {"n": 4, "q": "Theo Bộ Luật Lao Động năm 2019,.....là doanh nghiệp, cơ quan, tổ chức, hợp tác xã, hộ gia đình, cá nhân có thuê mướn, sử dụng lao động theo hợp đồng lao động, cá nhân thì phải có năng lực hành vi dân sự đầy đủ:", "options": {"A": "Tổ chức lao động quốc tế", "B": "Nhà nước", "C": "Người lao động", "D": "Người sử dụng lao động"}, "answer": "D"}, {"n": 5, "q": "Hình thức được sử dụng khi xảy ra tranh chấp lao động:", "options": {"A": "Chia sẻ thông tin", "B": "Tham vấn", "C": "Thương lượng", "D": "Tất cả đáp án đều đúng"}, "answer": "D"}, {"n": 6, "q": "Trên thực tế, chủ thể quan hệ lao động bất bình đẳng với nhau vì:", "options": {"A": "Số lượng thành viên khác nhau", "B": "Uy tín khác nhau", "C": "Tính cách khác nhau", "D": "Địa vị khác nhau"}, "answer": "D"}, {"n": 7, "q": "Chủ thể quan hệ lao động KHÔNG bao gồm:", "options": {"A": "Người sử dụng lao động", "B": "Người lao động", "C": "Nhà nước", "D": "Khách hàng"}, "answer": "D"}, {"n": 8, "q": "Sản phẩm của thỏa thuận giữa tập thể người lao động với người sử dụng lao động trong một doanh nghiệp là:", "options": {"A": "Thỏa ước lao động tập thể", "B": "Hợp đồng lao động", "C": "Thỏa ước ngành", "D": "Thỏa ước nhóm doanh nghiệp"}, "answer": "A"}, {"n": 9, "q": "Biện pháp doanh nghiệp nên sử dụng khi xảy ra đình công tự phát:", "options": {"A": "Chờ cơ quan quản lý nhà nước xuống giải quyết vấn đề", "B": "Kết hợp đối thoại với người lao động và thương lượng để giải quyết vấn đề", "C": "Liên hệ ngay với cơ quan quản lý nhà nước để họ giải quyết vấn đề", "D": "Sa thải những người lao động đứng ra tổ chức đình công"}, "answer": "B"}, {"n": 10, "q": "Người sử dụng lao động trả lương cho người lao động căn cứ vào:", "options": {"A": "Năng suất lao động và thời gian làm thêm giờ", "B": "Thời gian làm việc và chất lượng công việc", "C": "Thời gian làm thêm giờ và chất lượng công việc", "D": "Tiền lương đã thỏa thuận, năng suất lao động và chất lượng thực hiện công việc"}, "answer": "D"}, {"n": 11, "q": "Một trong những lĩnh vực KHÔNG được phép đình công là:", "options": {"A": "Sản xuất và chế biến sản phẩm nông nghiệp", "B": "Cung cấp nước sạch, vệ sinh môi trường", "C": "Sản xuất may mặc và thực phẩm", "D": "Sản xuất linh kiện điện tử"}, "answer": "B"}, {"n": 12, "q": "Biểu hiện của nguyên tắc tôn trọng:", "options": {"A": "Các bên lắng nghe ý kiến", "B": "Các bên tham vấn ý kiến", "C": "Các bên chia sẻ thông tin", "D": "Tất cả đáp án đều đúng"}, "answer": "D"}, {"n": 13, "q": "Quy trình dùng khi tiến hành giải quyết khiếu nại, bất bình nội bộ:", "options": {"A": "Người sử dụng lao động họp với công đoàn để giải quyết", "B": "Họp đại diện công đoàn, người lao động, người sử dụng lao động để giải quyết", "C": "Người sử dụng lao động họp với người lao động để giải quyết", "D": "Nhờ ngay cơ quan quản lý nhà nước can thiệp giải quyết"}, "answer": "B"}, {"n": 14, "q": "Công đoàn tham gia vào công tác chăm lo đời sống vật chất và tinh thần của người lao động điều này thể hiện.", "options": {"A": "Chức năng phúc lợi", "B": "Chức năng bảo vệ", "C": "Chức năng điều tiết thị trường lao động", "D": "Chức năng đại diện"}, "answer": "A"}, {"n": 15, "q": "Chủ thể tham gia vào đối thoại xã hội trong quan hệ lao động bao gồm:", "options": {"A": "Người lao động và công đoàn", "B": "Người sử dụng lao động và nhà nước.", "C": "Người lao động và người sử dụng lao động?", "D": "Người lao động, người sử dụng lao động và nhà nước"}, "answer": "D"}, {"n": 16, "q": "Nội quy lao động được ban hành trong doanh nghiệp là để", "options": {"A": "Tạo ra trật tự, an toàn, bảo mật trong quá trình sản xuất, kinh doanh", "B": "Hạn chế quyền lực của người lao động", "C": "Gia tăng quyền lực của doanh nghiệp", "D": "Bảo vệ quyền lợi của nhà nước"}, "answer": "A"}, {"n": 17, "q": "Khi chia quan hệ lao động theo tiền lương, khen thưởng và kỷ luật, đào tạo và phát triển là tiếp cận theo", "options": {"A": "Quá trình", "B": "Cấp quan hệ", "C": "Tính chất tương tác", "D": "Lĩnh vực"}, "answer": "D"}, {"n": 18, "q": "Chiến lược phát triển kinh tế, những quy định pháp lý từ phía nhà nước được hình thành từ cơ chế:", "options": {"A": "Cơ chế hai bên", "B": "Cơ chế ba bên", "C": "Cơ chế tự quyết", "D": "Cơ chế điều tiết"}, "answer": "B"}, {"n": 19, "q": "Một trong những biểu hiện của nguyên tắc tôn trọng là:", "options": {"A": "Phản biện tất cả", "B": "Tranh luận tới cùng", "C": "Lắng nghe tích cực", "D": "Nói nhiều hơn đối tác"}, "answer": "C"}, {"n": 20, "q": "Phân loại theo tình hình pháp lý thì đình công được chia thành:", "options": {"A": "Đình công bộ phận và đình công toàn bộ", "B": "Đình công tự nguyện và đình công không tự nguyên", "C": "Đình công hợp pháp và đình công bất hợp pháp", "D": "Đình công doanh nghiệp và đình công ngoài doanh nghiệp"}, "answer": "C"}, {"n": 21, "q": "Công đoàn là tổ chức đại diện và bảo vệ cho:", "options": {"A": "Công đồng xã hội.", "B": "Người lao động", "C": "Người sử dụng lao động", "D": "Tất cả đáp án đều đúng"}, "answer": "B"}, {"n": 22, "q": "Tính đặc định và chủ thể trong cơ chế ba bên được thể hiện ở:", "options": {"A": "Chính phủ thảo luận với đại diện người sử dụng lao động", "B": "Chính phủ thảo luận với đại diện người lao động", "C": "Chính phủ thảo luận với đại diện của người lao động và người sử dụng lao động", "D": "Chính phủ lựa chọn tổ chức đại diện của người lao động và người sử dụng lao động"}, "answer": "C"}, {"n": 23, "q": "Cơ chế điều chỉnh, xác định tiền lương cấp doanh nghiệp là cơ chế:", "options": {"A": "Ba bên", "B": "Hai bên", "C": "Bốn bên", "D": "Một bên"}, "answer": "B"}, {"n": 24, "q": "Đình công hợp pháp có đặc điểm là:", "options": {"A": "Có ít nhất hai công ty đồng tổ chức", "B": "Tiến hành trên phạm vi địa phương", "C": "Phải có nhiều tổ chức cùng tham gia", "D": "Chỉ tiến hành trong phạm vi một tổ chức"}, "answer": "D"}, {"n": 25, "q": "Nguyên tắc khi xây dựng thỏa ước lao động tập thể:", "options": {"A": "Hai bên cạnh tranh công bằng để hài hòa về lợi ích", "B": "Không trái quy định của pháp luật", "C": "Lợi ích người lao động là tối thượng", "D": "Lợi ích của doanh nghiệp là tối thượng"}, "answer": "B"}, {"n": 26, "q": "Trong quan hệ lao động,.... là phải đảm bảo cho mỗi bên đều có thể đưa ra quyết định hay sự lựa chọn hoàn toàn tự nguyện dựa trên lợi ích.", "options": {"A": "Tự định đoạt", "B": "Ra quyết định", "C": "Cạnh tranh", "D": "Giải quyết xung đột"}, "answer": "A"}, {"n": 27, "q": "Khi người sử dụng lao động muốn thay đổi nội dung hợp đồng lao động thì", "options": {"A": "Tiến hành sửa đổi và không cần thông báo với người lao động", "B": "Hai bên phải thương lượng để thống nhất nội dung thay đổi", "C": "Tiến hành sửa đổi và thông báo với người lao động", "D": "Hai bên thống nhất thay đổi và có ý kiến của công đoàn"}, "answer": "B"}, {"n": 28, "q": "Người lao động gia nhập tổ chức công đoàn là do:", "options": {"A": "Quy định của nhà nước", "B": "Tự nguyện", "C": "Thỏa thuận với chủ sử dụng lao động", "D": "Quy định của tổ chức"}, "answer": "B"}, {"n": 29, "q": "Mục đích của việc thiết lập và duy trì kỷ luật lao động tại nơi làm việc là đề", "options": {"A": "Tăng cường đối thoại xã hội", "B": "Tăng doanh thu thông qua tiền phạt do vi phạm kỷ luật", "C": "Tăng lợi nhuận thông của tiền phạt do vi phạm kỷ luật", "D": "Quản lý điều hành quá trình lao động sản xuất"}, "answer": "D"}, {"n": 30, "q": "Mục đích của doanh nghiệp khi tham gia thỏa ước lao động tập thể nhóm doanh nghiệp:", "options": {"A": "Giảm chi phí lao động", "B": "Có được sự hỗ trợ từ các doanh nghiệp khác", "C": "Duy trì được nguồn nhân lực bền vững", "D": "Tất cả đáp án đều đúng"}, "answer": "D"}, {"n": 31, "q": "Mục đích của hình thức tiếp xúc trong quan hệ lao động là:", "options": {"A": "Thiết lập sự liên hệ với nhau", "B": "Mặc cả những điều mà mình quan tâm", "C": "Xin ý kiến tham vấn từ các bên liên quan cho vấn đề mình quan tâm", "D": "Đề xuất những giải pháp cho vấn đề chung"}, "answer": "A"}, {"n": 32, "q": "Một trong những bản chất của quan hệ lao động là vừa bình đẳng, vừa...", "options": {"A": "Không bình đẳng", "B": "Hợp tác", "C": "Cạnh tranh", "D": "Tôn trọng"}, "answer": "A"}, {"n": 33, "q": "Mọi hình thức và chế độ trả lương hiện tại cho người lao động đều là:", "options": {"A": "Phụ cấp lương", "B": "Trả thưởng", "C": "Trả lương thực tế", "D": "Trả lương danh nghĩa"}, "answer": "D"}, {"n": 34, "q": "Điều kiện để cuộc họp định kỳ công đoàn với quản lý diễn ra thành công KHÔNG bao gồm:", "options": {"A": "Các bên nhận thức rõ ràng những vấn đề mới luôn nảy sinh", "B": "Các bên mong muốn cải thiện tình hình hiện tại", "C": "Các bên đưa ra những kỳ vọng tối đa về lợi ích cho những vấn đề phát sinh", "D": "Các bên cam kết sử dụng các nguồn lực để cải thiện tình hình"}, "answer": "C"}, {"n": 35, "q": "So với doanh nghiệp sử dụng ít lao động, doanh nghiệp sử dụng nhiều lao động thường có nguy cơ tranh chấp lao động:", "options": {"A": "Thấp hơn", "B": "Cao hơn", "C": "Không thay đổi", "D": "Ít thay đội"}, "answer": "B"}, {"n": 36, "q": "Công đoàn đại diện cho người lao động đế đóng góp những ý kiến khi chính phủ ban hành các chính sách kinh tế- xã hội, điều đó thể hiện:", "options": {"A": "Chức năng tham vấn", "B": "Chức năng giám sát", "C": "Chức năng bảo vệ", "D": "Chức năng phúc lợi"}, "answer": "A"}, {"n": 37, "q": "Tổ chức có chức năng chính đại diện và bảo vệ quyền lợi của người sử dụng lao động là:", "options": {"A": "Hiệp hội doanh nghiệp", "B": "Các tổ chức của giới chủ sử dụng lao động", "C": "Các tổ chức do chính phủ thành lập", "D": "Tất cả đáp án đều đúng"}, "answer": "B"}, {"n": 38, "q": "Tổ chức hoạt động theo cơ chế ba bên là:", "options": {"A": "Hội đồng tiền lương quốc gia", "B": "Tổ chức giới chủ thế giới", "C": "Tổ chức đại diện người lao động", "D": "Các hiệp hội doanh nghiệp"}, "answer": "A"}, {"n": 39, "q": "Biện pháp đầu tiên được sử dụng để giải quyết xung đột giữa người lao động và người sử dụng lao động:", "options": {"A": "Thương lượng", "B": "Hòa giải", "C": "Trọng tài", "D": "Tòa án"}, "answer": "A"}, {"n": 40, "q": "Tiêu chuẩn đánh giá chất lượng hợp đồng lao động:", "options": {"A": "Đảm bảo hài hòa lợi ích của người lao động và người sử dụng lao động", "B": "Đảm bảo lợi ích của người lao động", "C": "Đảm bảo lợi ích của doanh nghiệp", "D": "Có sự tham gia của công đoàn"}, "answer": "A"}, {"n": 41, "q": "Điều kiện thương lượng tập thể đa doanh nghiệp là:", "options": {"A": "Các doanh nghiệp có chung mối quan tâm", "B": "Các doanh nghiệp có cùng lĩnh vực kinh doanh", "C": "Các doanh nghiệp đến từ cùng một quốc gia", "D": "Các doanh nghiệp cùng đóng trên một địa bàn"}, "answer": "A"}, {"n": 42, "q": "Trong đối thoại xã hội, người sử dụng lao động nên:", "options": {"A": "Thiết kế đa dạng các kênh đối thoại", "B": "Chi sử dụng một đầu mối thông tin liên lạc", "C": "Thiết kế kênh đối thoại theo thứ tự cấp bậc", "D": "Chi sử dụng đối thoại trực tiếp"}, "answer": "A"}, {"n": 43, "q": "Để phòng ngừa xung đột, tranh chấp lao động trong doanh nghiệp, người sử dụng lao động nên:", "options": {"A": "Đưa ra những quy định chặt chẽ đối với người lao động", "B": "Sử dụng phong cách lãnh đạo chuyên quyền để trấn áp người lao động", "C": "Duy trì đối thoại thường xuyên với người lao động", "D": "Liên kết với các doanh nghiệp khác để hạn chế quyền lợi của người lao động"}, "answer": "C"}, {"n": 44, "q": "Thỏa ước lao động tập thể là:", "options": {"A": "Văn bản do nhà nước ban hành", "B": "Kết quả của thương lượng giữa người lao động và người sử dụng lao động", "C": "Doanh nghiệp ban hành", "D": "Công đoàn và doanh nghiệp phối hợp ban hành"}, "answer": "B"}, {"n": 45, "q": "Chủ thể chính trên thị trường lao động là:", "options": {"A": "Người lao động và người sử dụng lao động", "B": "Người lao động và người mua bán sức lao động", "C": "Người sử dụng lao động và người mua bán sức lao động", "D": "Nhà nước và người mua bán sức lao động"}, "answer": "A"}, {"n": 46, "q": "Bộ quy tắc ứng xử được xây dựng dựa trên quan điểm nếu được làm việc trong môi trường sạch sẽ thì tinh thần sẽ thoải mái hơn, năng suất lao động cao hơn:", "options": {"A": "Bộ tiêu chuẩn SA8000", "B": "Bộ tiêu chuẩn 5S", "C": "Bộ tiêu chuẩn OHSAS 18000", "D": "Bộ tiêu chuẩn WRAP"}, "answer": "B"}, {"n": 47, "q": "Thành phần thông qua các tiêu chuẩn lao động quốc tế bao gồm:", "options": {"A": "Chính phủ các nước là thành viên ILO", "B": "Đại diện giới chủ các nước là thành viên ILO", "C": "Đại diện người lao động các nước là thành viên ILO", "D": "Tất cả đáp án đều đúng"}, "answer": "D"}, {"n": 48, "q": "Vai trò của bộ quy tắc ứng xử trong lĩnh vực lao động KHÔNG bao gồm:", "options": {"A": "Phòng ngừa xung đột", "B": "Tăng sự gắn bó của người lao động với doanh nghiệp", "C": "Xây dựng văn hóa doanh nghiệp", "D": "Ràng buộc người lao động làm việc cho tổ chức"}, "answer": "D"}, {"n": 49, "q": "Cách thức tương tác tích cực trong quan hệ lao động là:", "options": {"A": "Đình công", "B": "Áp đặt", "C": "Đối thoại", "D": "Đình xưởng"}, "answer": "C"}, {"n": 50, "q": "Tiêu chuẩn thể hiện chất lượng của thỏa ước lao động tập thể:", "options": {"A": "Chủ yếu gia tăng quyền lợi cho người sử dụng lao động", "B": "Chủ yếu gia tăng quyền lợi cho người lao động", "C": "Hài hòa lợi ích của người lao động và người sử dụng lao động", "D": "Chỉ tuân thủ đúng quy định của pháp luật"}, "answer": "C"}, {"n": 51, "q": "Một trong những bản chất của quan hệ lao động là vừa mang tính chất cá nhân, vừa mang tính...:", "options": {"A": "Cá thể", "B": "Tập thể", "C": "Xã hội", "D": "Cộng đồng"}, "answer": "B"}, {"n": 52, "q": "Trong quan hệ lao động, sự hợp tác được hiểu là việc tạo ra... để hoạt động của người lao động được tiến hành thuận lợi:", "options": {"A": "Phương tiện", "B": "Môi trường", "C": "Địa chỉ", "D": "Công cụ"}, "answer": "B"}, {"n": 53, "q": "Chủ thế quan hệ lao động KHÔNG bao gồm:", "options": {"A": "Người lao động", "B": "Người sử dụng lao động", "C": "Nhà nước", "D": "Khách hàng"}, "answer": "D"}, {"n": 54, "q": "……là sự thỏa thuận giữa NLĐ và NSDLĐ về việc làm có trả công tiền lương điều kiện lao động, quyền và nghĩa vụ của nỗi bên trong quan hệ lao động.", "options": {"A": "Nội quy lao động", "B": "Thỏa ước lao động", "C": "Hợp đồng lao động", "D": "Biên bản ghi nhớ"}, "answer": "C"}, {"n": 55, "q": "Ở Việt Nam một trong những tổ chức được chính phủ công nhận chính thức đại diện cho người sử dụng lao động là:", "options": {"A": "Tổng Liên Đoàn Lao Động Việt Nam", "B": "Phòng thương mại và công nghệ Việt Nam", "C": "Hệ thống công đoàn cơ sở", "D": "Tổ chức lao động quốc tế"}, "answer": "B"}, {"n": 56, "q": "Đoàn viên công đoàn có nghĩa vụ", "options": {"A": "Chấp hành quy định của doanh nghiệp", "B": "Chấp hành quy định của nhà nước", "C": "Chấp hành quy định của công đoàn", "D": "Tất cả các đáp án đều đúng"}, "answer": "D"}, {"n": 57, "q": "Người lao động có xu hướng liên kết với nhau để:", "options": {"A": "Tạo đối trọng với người lao động", "B": "Tạo đối trọng với đối thủ cạnh tranh", "C": "Tạo đối trọng với người sử dụng lao động", "D": "Tạo đối trọng với nhà nước"}, "answer": "C"}, {"n": 58, "q": "Trong quá trình thực hiện các quy định pháp luật của Nhà nước, nếu có bất cập, người sử dụng lao động và người lao động nên:", "options": {"A": "Tổ chức phản đối", "B": "Không thực hiện", "C": "Phản hồi với nhà nước", "D": "Không nêu ý kiến"}, "answer": "C"}, {"n": 59, "q": "Chủ thể trong cơ chế hai bên là:", "options": {"A": "Người lao động và công đoàn", "B": "Người lao động và người sử dụng lao động", "C": "Người sử dụng lao động và nhà nước", "D": "Người lao động và nhà nước"}, "answer": "B"}, {"n": 60, "q": "Nội dung cần giải quyết trong cơ chế hai bên:", "options": {"A": "Vấn đề đặc thù của ngành", "B": "Vấn đề đặc thù của doanh nghiệp", "C": "Vấn đề đặc thù của ngành và doanh nghiệp", "D": "Vấn đề của quốc gia"}, "answer": "C"}, {"n": 61, "q": "Cơ chế hai bên là cách thức dàn xếp vấn đề giữa:", "options": {"A": "Người sử dụng lao động với chính phủ", "B": "Người lao động với chính phủ", "C": "Người lao động và người sử dụng lao động", "D": "Người lao động, người sử dụng lao động và chính phú"}, "answer": "C"}, {"n": 62, "q": "Trong cơ chế ba bên, chính phủ KHÔNG thảo luận vấn đề với:", "options": {"A": "Từng doanh nghiệp", "B": "Đại diện người lao động", "C": "Đại diện người sử dụng lao động", "D": "Tổ chức lao động quốc tế"}, "answer": "A"}, {"n": 63, "q": "Phương diện KHÔNG dùng để đánh giá chuẩn mực điều kiện lao động tại nơi làm việc:", "options": {"A": "Phương diện kinh tế", "B": "Phương diện pháp lý", "C": "Phương diện xã hội", "D": "Phương diện chính trị"}, "answer": "D"}, {"n": 64, "q": "Việc vận dụng cơ chế hai bên vào giải quyết vấn đề của người lao động và người sử dụng lao động là:", "options": {"A": "Không hiệu quả", "B": "Hiệu quả", "C": "Gây ra nhiều xung đột", "D": "Không có tác dụng giải quyết vấn đề"}, "answer": "B"}, {"n": 65, "q": "Theo cách thức phân loại về nội dung, thời gian làm việc, thời gian nghỉ ngơi thuộc loại tiêu chuẩn:", "options": {"A": "Tiêu chuẩn về điều kiện làm việc", "B": "Tiêu chuẩn về thù lao lao động", "C": "Tiêu chuẩn pháp lý", "D": "Tiêu chuẩn thỏa thuận"}, "answer": "A"}, {"n": 66, "q": "Thỏa ước lao động tập thể là:", "options": {"A": "Văn bản do nhà nước ban hành", "B": "Kết quả của thương lượng giữa người lao động và người sử dụng lao động", "C": "Doanh nghiệp ban hành", "D": "Công đoàn và doanh nghiệp phối hợp ban hành"}, "answer": "B"}, {"n": 67, "q": "Lý do xây dựng các tiêu chuẩn lao động quốc tế:", "options": {"A": "Các điều kiện lao động hiện tại hàm chứa những bất công", "B": "Nền kinh tế toàn cầu cần đảm bảo sự phát triển kinh tế với công bằng xã hội", "C": "Nền kinh tế thế giới cần có luật chơi rõ ràng đảm bảo sự công bằng", "D": "Tất cả đáp án đều đúng"}, "answer": "D"}, {"n": 68, "q": "Nhà nước ban hành pháp luật lao động nhằm:", "options": {"A": "Bảo vệ quyền lợi của người lao động", "B": "Bảo vệ quyền lợi của người sử dụng lao động", "C": "Bảo vệ quyền lợi của nhà nước", "D": "Hài hòa lợi ích của người lao động, người sử dụng lao động và nhà nước"}, "answer": "D"}, {"n": 69, "q": "Tầm quan trọng của đối thoại xã hội trong quan hệ lao động với người sử dụng lao động là:", "options": {"A": "Tăng năng suất lao động", "B": "Ổn định kinh tế - xã hội", "C": "Phát triển năng lực cá nhân người lao động", "D": "Tăng đoàn kết, tương trợ giữa người lao động"}, "answer": "A"}, {"n": 70, "q": "Hình thức chia sẻ thông tin trong quan hệ lao động được hiểu là:", "options": {"A": "Các bên liên hệ, trao đổi những vấn đề cơ bản nhất mà mình quan tâm", "B": "Các bên tham vấn ý kiến của nhau trước khi đưa ra quyết định", "C": "Các bên thương lượng vấn đề mà mình quan tâm", "D": "Các bên thông báo cho nhau những nội dung liên quan đến bên kia"}, "answer": "D"}, {"n": 71, "q": "Kết quả của quá trình thương lượng tập thể thành công là:", "options": {"A": "Hợp đồng lao động", "B": "Nội quy lao động", "C": "Thỏa ước lao động tập thể", "D": "Bộ quy tắc ứng xử"}, "answer": "C"}, {"n": 72, "q": "Các hình thức đối thoại xã hội trong quan hệ lao động là:", "options": {"A": "Chia sẻ thông tin", "B": "Tham vấn", "C": "Thương lượng", "D": "Tất cả đáp án đều đúng"}, "answer": "D"}, {"n": 73, "q": "Đình công là:", "options": {"A": "Nhiệm vụ của người lao động", "B": "Nghĩa vụ của người lao động", "C": "Quyền của người lao động", "D": "Trách nhiệm của người lao động"}, "answer": "C"}, {"n": 74, "q": "Tiền lương người lao động được trả là do:", "options": {"A": "Người sử dụng lao động quyết định", "B": "Nhà nước quyết định", "C": "Thỏa thuận", "D": "Người lao động quyết định"}, "answer": "C"}, {"n": 75, "q": "Trước khi ban hành nội quy lao động, người sử dụng lao động phải tham khảo ý kiến của:", "options": {"A": "Tổ chức đại diện người lao động ở cơ sở nếu có", "B": "Tổ chức đại diện người sử dụng lao động", "C": "Cơ quan quản lý nhà nước", "D": "Toàn thể người lao động"}, "answer": "A"}, {"n": 76, "q": "Việc giám sát chấp hạ doanh nghiệp do: kỷ luật lao động tại:", "options": {"A": "Người sử dụng lao động được thực hiện", "B": "Người sử dụng lao động, tổ chức đại diện người lao động thực hiện", "C": "Tổ chức đại diện người lao động được thực hiện", "D": "Cơ quan quản lý nhà nước được thực hiện"}, "answer": "B"}, {"n": 77, "q": "Cách phân loại quan hệ lao động, KHÔNG bao gồm:", "options": {"A": "Theo số lượng thành viên", "B": "Theo quá trình", "C": "Theo pháp lý", "D": "Theo lĩnh vực"}, "answer": "A"}, {"n": 78, "q": "Công đoàn trực tiếp tuyên truyền, vận động người lao động, giúp họ có hiểu biết về pháp luật, điều này thể hiện:", "options": {"A": "Chức năng giáo dục", "B": "Chức năng giám sát", "C": "Chức năng tham vấn", "D": "Chức năng bảo vệ"}, "answer": "A"}, {"n": 79, "q": "Pháp luật lao động là biểu hiện rõ nhất về:", "options": {"A": "Sự can thiệp của nhà nước", "B": "Sự can thiệp của người lao động", "C": "Sự can thiệp của người sử dụng lao động", "D": "Sự can thiệp của doanh nghiệp"}, "answer": "A"}, {"n": 80, "q": "Để cơ chế ba bên hoạt động có hiệu quả, KHÔNG bao gồm điều kiện:", "options": {"A": "Các tổ chức đại diện phải do nhà nước thành lập", "B": "Thị trường lao động phát triển ở một trình độ nhất định", "C": "Tổ chức đại diện của người lao động và người sử dụng lao động có tính đại diện cao", "D": "Hệ thống pháp luật quy định rõ ràng về cơ chế ba bên"}, "answer": "A"}, {"n": 81, "q": "Sản phẩm đầu ra của cơ chế hai bên và ba bên là:", "options": {"A": "Tiêu chuẩn lao động", "B": "Tiêu chuẩn xã hội", "C": "Tiêu chuẩn kinh tế", "D": "Tiêu chuẩn chính trị"}, "answer": "A"}, {"n": 82, "q": "Xu hướng vận dụng các bộ quy tắc ứng xử trong lĩnh vực lao động tại doanh nghiệp:", "options": {"A": "Ngày càng được áp dụng phổ biến trong doanh nghiệp", "B": "Ngày càng ít được áp dụng trong doanh nghiệp", "C": "Không khuyến khích các doanh nghiệp áp dụng", "D": "Các doanh nghiệp không áp dụng"}, "answer": "A"}, {"n": 83, "q": "Khi tham gia thỏa ước ngành và nhóm doanh nghiệp nhưng nội dung thỏa ước của doanh nghiệp không giống với thỏa ước ngành và nhóm doanh nghiệp thì doanh nghiệp phải:", "options": {"A": "Áp dụng điều khoản có lợi nhất cho người lao động", "B": "Áp dụng thỏa ước của doanh nghiệp", "C": "Áp dụng thỏa ước của nhóm doanh nghiệp", "D": "Áp dụng thỏa ước ngành"}, "answer": "A"}, {"n": 84, "q": "Đình công là hành động:", "options": {"A": "Ngừng việc tạm thời của người lao động", "B": "Bỏ việc của người lao động", "C": "Làm việc cầm chủng của người lao động", "D": "Phản đối chính sách pháp luật của nhà nước"}, "answer": "A"}, {"n": 85, "q": "Hành động ngừng việc tạm thời của tập thể của người lao động nhằm đạt được những yêu cầu trong quá trình giải quyết tranh chấp lao động được gọi là:", "options": {"A": "Bề xưởng", "B": "Đình công", "C": "Biểu tình", "D": "Lần công"}, "answer": "B"}, {"n": 86, "q": "Đình công là:", "options": {"A": "Nhiệm vụ của người lao động", "B": "Nghĩa vụ của người lao động", "C": "Quyền của người lao động", "D": "Trách nhiệm của người lao động"}, "answer": "C"}, {"n": 87, "q": "Một trong những đặc điểm của đỉnh công là:", "options": {"A": "Người sử dụng lao động đứng ra tổ chức", "B": "Người lao động phải tham gia theo quy định", "C": "Đấu tranh cho lợi ích cá nhân", "D": "Người lao động tự nguyện tham gia"}, "answer": "D"}, {"n": 88, "q": "Đình công là biện pháp để:", "options": {"A": "Kết thúc quá trình đàm phán", "B": "Thực hiện hòa giải lao động", "C": "Giải quyết tranh chấp lao động", "D": "Duy trì sinh hoạt của người lao động"}, "answer": "C"}, {"n": 89, "q": "Đình công là hành động:", "options": {"A": "Có tổ chức của người sử dụng lao động", "B": "Có tổ chức của người lao động", "C": "Tự phát của người lao động", "D": "Tự phát của người sử dụng lao động"}, "answer": "B"}, {"n": 90, "q": "Đình công hợp pháp phải gắn với:", "options": {"A": "Tranh chấp lao động tập thể", "B": "Tranh chấp lao động cá nhân", "C": "Quá trình thương lượng", "D": "Quá trình đối thoại xã hội"}, "answer": "A"}, {"n": 91, "q": "Phạm vi tiến hành một cuộc đình công là:", "options": {"A": "Trong một doanh nghiệp", "B": "Trong nhiều doanh nghiệp cùng ngành", "C": "Trong nhiều doanh nghiệp khác nhau", "D": "Ngoài doanh nghiệp"}, "answer": "A"}, {"n": 92, "q": "Người lao động trong một doanh nghiệp được phép tiến hành đình công:", "options": {"A": "Trong bất kỳ lĩnh vực làm việc nào", "B": "Trong lĩnh vực làm việc được cho phép đình công", "C": "Ngoài phạm vi doanh nghiệp", "D": "Tại trụ sở cơ quan quản lý nhà nước về lao động"}, "answer": "B"}, {"n": 93, "q": "Đình công hợp pháp phải do:", "options": {"A": "Nhà nước tổ chức", "B": "Công ty tổ chức", "C": "Đại diện của người lao động tổ chức", "D": "Hiệp hội tổ chức"}, "answer": "C"}, {"n": 94, "q": "Đình công hợp pháp có đặc điểm là:", "options": {"A": "Có ít nhất hai công ty đồng tổ chức", "B": "Phải có nhiều tổ chức cùng tham gia", "C": "Tiến hành trên phạm vi địa phương", "D": "Chỉ tiến hành trong phạm vi một tổ chức"}, "answer": "D"}, {"n": 95, "q": "Đình công hợp pháp phải xuất phát từ:", "options": {"A": "Tranh chấp lao động cá nhân về lợi ích", "B": "Tranh chấp lao động tập thể về quyền", "C": "Tranh chấp lao động cá nhân về quyền", "D": "Tranh chấp lao động tập thể về lợi ích"}, "answer": "D"}, {"n": 96, "q": "Đình công bất hợp pháp được nhận ra khi có dấu hiệu:", "options": {"A": "Được lãnh đạo bởi Công đoàn", "B": "Xuất phát từ tranh chấp lao động tập thể về lợi ích", "C": "Không báo trước bằng văn bản cho chủ sử dụng lao động", "D": "Bảo trước bằng văn bản cho chủ sử dụng lao động"}, "answer": "C"}, {"n": 97, "q": "Dấu hiệu cho thấy một cuộc đình công bất hợp pháp:", "options": {"A": "Thông báo trước với người sử dụng lao động về cuộc đình công", "B": "Người lao động không tham gia làm việc", "C": "Gửi thông báo đình công đến cơ quan quản lý nhà nước về lao động", "D": "Không do tổ chức đại diện của người lao động đứng ra tổ chức"}, "answer": "D"}, {"n": 98, "q": "Thành phần thông qua các tiêu chuẩn lao động quốc tế bao gồm:", "options": {"A": "Chính phủ các nước là thành viên ILO", "B": "Đại diện giới chủ các nước là thành viên ILO", "C": "Đại diện người lao động các nước là thành viên ILO", "D": "Tất cả đáp án đều đúng"}, "answer": "D"}];
+let mode = "practice", order = [], idx = 0, picked = {}, checkedPractice = {}, startAt = null, timerInt = null, finished = false;
+const EXAM_SECONDS = 98 * 60;
+const LETTERS = ["A","B","C","D"];
+
+function shuffle(arr){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
+
+const HKEY = "quizHistory:" + location.pathname;
+function loadHist(){ try { return JSON.parse(localStorage.getItem(HKEY)) || []; } catch(e){ return []; } }
+function saveHist(e){ const h = loadHist(); h.push(e); try { localStorage.setItem(HKEY, JSON.stringify(h)); } catch(err){} }
+function fmtTime(t){ const d = new Date(t); const p = n => String(n).padStart(2,'0'); return p(d.getHours()) + ":" + p(d.getMinutes()) + " " + p(d.getDate()) + "/" + p(d.getMonth()+1) + "/" + d.getFullYear(); }
+function renderHistory(){
+  const h = loadHist();
+  const html = h.length ? ("<h3>Lịch sử làm bài — bạn đã làm " + h.length + " lần</h3>" + h.slice().reverse().slice(0,10).map((e, ri) => {
+    const n = h.length - ri;
+    return "<div class='hrow'><span>Lần " + n + " · " + fmtTime(e.t) + " · " + (e.mode === 'exam' ? "Thi thử" : "Luyện tập") + "</span><span><span style='color:#1d9d55;font-weight:600;'>Đúng " + e.right + "</span> · <span style='color:#d63b3b;font-weight:600;'>Sai " + (e.wrong + (e.blank||0)) + "</span> / " + e.total + " câu</span></div>";
+  }).join("") + "<div class='center' style='margin-top:10px;'><button class='btn ghost' style='padding:8px 16px;font-size:14px;' onclick='clearHist()'>Xóa lịch sử</button></div>") : "<h3>Lịch sử làm bài</h3><p style='font-size:14px;color:#5a6b80;'>Bạn chưa làm lần nào. Làm xong một lượt rồi nộp bài, kết quả đúng/sai của từng lần sẽ hiện ở đây.</p>";
+  const hs = document.getElementById('histStart'); if(hs){ hs.innerHTML = html; hs.classList.remove('hidden'); }
+  const hr = document.getElementById('histResult'); if(hr){ hr.innerHTML = h.length ? html : ""; hr.classList.toggle('hidden', !h.length); }
+}
+function clearHist(){ if(confirm("Xóa toàn bộ lịch sử làm bài trên máy này?")){ localStorage.removeItem(HKEY); renderHistory(); } }
+function goHome(){
+  finished = true; clearInterval(timerInt);
+  document.getElementById('screen-quiz').classList.add('hidden');
+  document.getElementById('screen-result').classList.add('hidden');
+  document.getElementById('screen-start').classList.remove('hidden');
+  renderHistory();
+  window.scrollTo({top:0});
+}
+
+function startQuiz(subset){
+  mode = document.querySelector('input[name="mode"]:checked') ? document.querySelector('input[name="mode"]:checked').value : mode;
+  let qs = subset ? subset.slice() : DATA.slice();
+  if(!subset && document.getElementById('shuffleQ').checked) shuffle(qs);
+  order = qs.map(q => {
+    let opts = LETTERS.map(L => ({letter: L, text: q.options[L]}));
+    if(!subset && document.getElementById('shuffleA').checked) shuffle(opts);
+    return { n: q.n, q: q.q, note: q.note || "", options: opts, answerText: q.options[q.answer] };
+  });
+  idx = 0; picked = {}; checkedPractice = {}; finished = false;
+  document.getElementById('screen-start').classList.add('hidden');
+  document.getElementById('screen-result').classList.add('hidden');
+  document.getElementById('screen-quiz').classList.remove('hidden');
+  document.getElementById('btnSubmit').classList.remove('hidden');
+  startAt = Date.now();
+  clearInterval(timerInt); timerInt = setInterval(tick, 1000); tick();
+  render();
+}
+function tick(){
+  if(finished) return;
+  const el = Math.floor((Date.now()-startAt)/1000);
+  const t = document.getElementById('timer');
+  if(mode === 'exam'){
+    const left = Math.max(0, EXAM_SECONDS - el);
+    t.textContent = "⏱ Còn " + String(Math.floor(left/60)).padStart(2,'0') + ":" + String(left%60).padStart(2,'0');
+    if(left <= 0) submitQuiz();
+  } else {
+    t.textContent = "⏱ " + String(Math.floor(el/60)).padStart(2,'0') + ":" + String(el%60).padStart(2,'0');
+  }
+}
+function render(){
+  const item = order[idx];
+  document.getElementById('counter').textContent = "Câu " + (idx+1) + "/" + order.length;
+  document.getElementById('bar').style.width = ((idx+1)/order.length*100) + "%";
+  document.getElementById('qtext').textContent = item.q;
+  const box = document.getElementById('answers'); box.innerHTML = "";
+  item.options.forEach((o, i) => {
+    const b = document.createElement('button');
+    b.className = "ans";
+    b.innerHTML = '<span class="tag">' + LETTERS[i] + '.</span>' ;
+    b.appendChild(document.createTextNode(o.text));
+    if(picked[idx] === i) b.classList.add('sel');
+    if(mode === 'practice' && checkedPractice[idx]){
+      if(o.text === item.answerText) b.classList.add('right');
+      else if(picked[idx] === i) b.classList.add('wrong');
+    }
+    b.onclick = () => choose(i);
+    box.appendChild(b);
+  });
+  const fb = document.getElementById('feedback');
+  if(mode === 'practice' && checkedPractice[idx]){
+    const ok = picked[idx] !== undefined && item.options[picked[idx]].text === item.answerText;
+    fb.className = "feedback " + (ok ? "ok" : "bad");
+    fb.textContent = ok ? "Đúng rồi!" : "Chưa đúng. Đáp án đúng: " + item.answerText;
+  } else { fb.className = "feedback"; fb.textContent = ""; }
+  const nt = document.getElementById('qnote');
+  if(item.note && (mode === 'exam' || checkedPractice[idx])) { nt.style.display = "block"; nt.textContent = item.note; }
+  else if(item.note && mode === 'practice' && checkedPractice[idx]) { nt.style.display = "block"; nt.textContent = item.note; }
+  else { nt.style.display = "none"; }
+  document.getElementById('btnPrev').disabled = idx === 0;
+  document.getElementById('btnNext').disabled = idx === order.length - 1;
+  updateLive(); renderGrid();
+}
+function choose(i){
+  if(finished) return;
+  if(mode === 'practice' && checkedPractice[idx]) return;
+  picked[idx] = i;
+  if(mode === 'practice') checkedPractice[idx] = true;
+  render();
+}
+function updateLive(){
+  document.getElementById('scoreLive').textContent = "";
+}
+function go(d){ idx = Math.min(order.length-1, Math.max(0, idx + d)); render(); window.scrollTo({top:0, behavior:'smooth'}); }
+function toggleGrid(){ document.getElementById('grid').classList.toggle('hidden'); }
+function renderGrid(){
+  const g = document.getElementById('grid'); g.innerHTML = "";
+  order.forEach((it, i) => {
+    const b = document.createElement('button');
+    b.textContent = i + 1;
+    if(picked[i] !== undefined) b.classList.add('done');
+    if(i === idx) b.classList.add('cur');
+    b.onclick = () => { idx = i; render(); };
+    g.appendChild(b);
+  });
+}
+function submitQuiz(){
+  if(finished) return;
+  if(mode === 'practice'){ finish(); return; }
+  const un = order.length - Object.keys(picked).length;
+  if(un > 0 && !confirm("Bạn còn " + un + " câu chưa chọn đáp án. Nộp bài luôn nhé?")) return;
+  finish();
+}
+function finish(){
+  finished = true; clearInterval(timerInt);
+  let right = 0; const wrongIdx = [];
+  order.forEach((it, i) => {
+    const ok = picked[i] !== undefined && it.options[picked[i]].text === it.answerText;
+    if(ok) right++; else wrongIdx.push(i);
+  });
+  document.getElementById('screen-quiz').classList.add('hidden');
+  document.getElementById('screen-result').classList.remove('hidden');
+  document.getElementById('finalScore').textContent = right + "/" + order.length;
+  let answeredWrong = 0, blank = 0;
+  order.forEach((it, i) => { if(picked[i] === undefined) blank++; else if(it.options[picked[i]].text !== it.answerText) answeredWrong++; });
+  const bd = "<span class='ok'>Đúng: " + right + " câu</span> · <span class='bad'>Sai: " + answeredWrong + " câu</span>" + (blank ? " · <span class='skip'>Chưa làm: " + blank + " câu</span>" : "");
+  document.getElementById('finalBreakdown').innerHTML = bd;
+  document.getElementById('finalBreakdown2').innerHTML = bd;
+  if(order.length === DATA.length) saveHist({ t: Date.now(), mode: mode, total: order.length, right: right, wrong: answeredWrong, blank: blank });
+  renderHistory();
+  const pct = Math.round(right / order.length * 100);
+  document.getElementById('finalMsg').textContent = "Đúng " + pct + "%" + (wrongIdx.length ? " — xem lại " + wrongIdx.length + " câu sai ở dưới nhé." : " — xuất sắc, đúng hết!");
+  const btn = document.getElementById('btnRetryWrong');
+  btn.classList.toggle('hidden', wrongIdx.length === 0);
+  const rv = document.getElementById('review'); rv.innerHTML = wrongIdx.length ? "<h3 style='margin-bottom:6px;'>Các câu làm sai / chưa làm:</h3>" : "";
+  wrongIdx.forEach(i => {
+    const it = order[i];
+    const div = document.createElement('div'); div.className = "item";
+    const your = picked[i] === undefined ? "(chưa chọn)" : it.options[picked[i]].text;
+    div.innerHTML = "<b>Câu " + it.n + ":</b> " + it.q + "<br><span class='yours'>Bạn chọn: " + your + "</span><br><span class='correct'>Đáp án đúng: " + it.answerText + "</span>" + (it.note ? "<br><small style='color:#8a6d1a'>" + it.note + "</small>" : "");
+    rv.appendChild(div);
+  });
+  window.scrollTo({top:0});
+}
+function retryWrong(){
+  const wrongKeys = order.filter((it, i) => !(picked[i] !== undefined && it.options[picked[i]].text === it.answerText)).map(it => it.n + "|" + it.q);
+  const subset = DATA.filter(q => wrongKeys.includes(q.n + "|" + q.q));
+  mode = 'practice';
+  startQuiz(subset);
+}
+renderHistory();
+</script>
+</body>
+</html>
